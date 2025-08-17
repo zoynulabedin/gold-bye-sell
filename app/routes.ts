@@ -1,3 +1,33 @@
-import { type RouteConfig, index } from "@react-router/dev/routes";
+import { type RouteConfig, index, route } from "@react-router/dev/routes";
 
-export default [index("routes/home.tsx")] satisfies RouteConfig;
+export default [
+  index("routes/_index.tsx"),
+  route("products", "routes/products.tsx"),
+  route("products/:productId", "routes/products.$productId.tsx"),
+  route("auth/login", "routes/auth.login.tsx"),
+  route("auth/register", "routes/auth.register.tsx"),
+  route("auth/logout", "routes/auth.logout.tsx"),
+  route("dashboard", "routes/dashboard.tsx"),
+  route("dashboard/products", "routes/dashboard.products.tsx"),
+  route("dashboard/products/new", "routes/dashboard.products.new.tsx"),
+  route("dashboard/products/:productId", "routes/dashboard.products.$productId.tsx"),
+  route("dashboard/products/:productId/edit", "routes/dashboard.products.$productId.edit.tsx"),
+  route("dashboard/orders", "routes/dashboard.orders.tsx"),
+  route("dashboard/orders/:orderId", "routes/dashboard.orders.$orderId.tsx"),
+  route("dashboard/chats", "routes/dashboard.chats.tsx"),
+  route("dashboard/profile", "routes/dashboard.profile.tsx"),
+  route("dashboard/security/2fa", "routes/dashboard.security.2fa.tsx"),
+  route("dashboard/admin", "routes/dashboard.admin.tsx"),
+  route("dashboard/admin/kyc", "routes/dashboard.admin.kyc.tsx"),
+  route("dashboard/admin/payments", "routes/dashboard.admin.payments.tsx"),
+  route("checkout/:orderId", "routes/checkout.$orderId.tsx"),
+  route("chat/:orderId", "routes/chat.$orderId.tsx"),
+  route("api/upload", "routes/api.upload.tsx"),
+  route("api/payment", "routes/api.payment.tsx"),
+  route("api/notifications", "routes/api.notifications.tsx"),
+  route("api/notifications/mark-read", "routes/api.notifications.mark-read.tsx"),
+  route("api/notifications/mark-all-read", "routes/api.notifications.mark-all-read.tsx"),
+  route("api/gold-prices", "routes/api.gold-prices.tsx"),
+  route("api/webhooks/stripe", "routes/api.webhooks.stripe.tsx"),
+  route("*", "routes/$.tsx")
+] satisfies RouteConfig;

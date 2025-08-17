@@ -1,0 +1,290 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// prisma/schema.prisma
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+  // uncomment next line if you use Prisma <5.10
+  // directUrl = env("DATABASE_URL_UNPOOLED")
+}
+
+model User {
+  id                   String    @id @default(cuid())
+  email                String    @unique
+  password             String
+  firstName            String
+  lastName             String
+  phone                String?
+  role                 UserRole  @default(BUYER)
+  isVerified           Boolean   @default(false)
+  kycStatus            KYCStatus @default(PENDING)
+  kycDocuments         String[] // URLs to uploaded documents
+  avatar               String?
+  address              Json? // Store as JSON for PostgreSQL
+  twoFactorEnabled     Boolean   @default(false)
+  twoFactorSecret      String?
+  twoFactorBackupCodes String[]  @default([])
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+
+  // Relations
+  products        Product[]
+  orders          Order[]
+  sellerOrders    Order[]        @relation("SellerOrders")
+  transactions    Transaction[]
+  escrowsBuyer    Escrow[]       @relation("EscrowBuyer")
+  escrowsSeller   Escrow[]       @relation("EscrowSeller")
+  chatsSent       Chat[]         @relation("ChatSender")
+  chatsReceived   Chat[]         @relation("ChatReceiver")
+  messagesSent    Message[]      @relation("MessageSender")
+  reviews         Review[]
+  reviewsReceived Review[]       @relation("ReviewReceiver")
+  notifications   Notification[]
+
+  @@map("users")
+}
+
+model Product {
+  id            String        @id @default(cuid())
+  title         String
+  description   String
+  type          ProductType
+  purity        Float // e.g., 24, 22, 18 for karat
+  weight        Float // in grams
+  price         Float // in QAR
+  isNegotiable  Boolean       @default(false)
+  certification String? // URL to certification document
+  images        String[] // URLs to product images
+  status        ProductStatus @default(ACTIVE)
+  location      String
+  sellerId      String
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  // Relations
+  seller  User     @relation(fields: [sellerId], references: [id])
+  orders  Order[]
+  reviews Review[]
+
+  @@map("products")
+}
+
+model Order {
+  id              String        @id @default(cuid())
+  orderNumber     String        @unique
+  buyerId         String
+  sellerId        String
+  productId       String
+  quantity        Int           @default(1)
+  totalAmount     Float // Total amount in QAR
+  commission      Float // Platform commission (5%)
+  status          OrderStatus   @default(PENDING)
+  paymentStatus   PaymentStatus @default(PENDING)
+  escrowStatus    EscrowStatus  @default(PENDING)
+  shippingAddress Json // Store as JSON for PostgreSQL
+  notes           String?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  // Relations
+  buyer        User          @relation(fields: [buyerId], references: [id])
+  seller       User          @relation("SellerOrders", fields: [sellerId], references: [id])
+  product      Product       @relation(fields: [productId], references: [id])
+  transactions Transaction[]
+  escrow       Escrow?
+  chat         Chat?
+
+  @@map("orders")
+}
+
+model Transaction {
+  id              String            @id @default(cuid())
+  orderId         String
+  userId          String
+  type            TransactionType
+  amount          Float
+  currency        String            @default("QAR")
+  status          TransactionStatus @default(PENDING)
+  paymentMethod   String?
+  paymentIntentId String? // Stripe payment intent ID
+  description     String?
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  // Relations
+  order Order @relation(fields: [orderId], references: [id])
+  user  User  @relation(fields: [userId], references: [id])
+
+  @@map("transactions")
+}
+
+model Escrow {
+  id              String       @id @default(cuid())
+  orderId         String       @unique
+  buyerId         String
+  sellerId        String
+  amount          Float // Total amount held in escrow
+  commission      Float // Platform commission amount
+  status          EscrowStatus @default(PENDING)
+  paymentIntentId String? // Stripe payment intent ID
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  // Relations
+  order  Order @relation(fields: [orderId], references: [id])
+  buyer  User  @relation("EscrowBuyer", fields: [buyerId], references: [id])
+  seller User  @relation("EscrowSeller", fields: [sellerId], references: [id])
+
+  @@map("escrows")
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  type      String // ORDER_UPDATE, NEW_MESSAGE, PRICE_ALERT, KYC_UPDATE, PAYMENT_UPDATE
+  title     String
+  message   String
+  data      Json?    @default("{}")
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, read])
+  @@index([createdAt])
+  @@map("notifications")
+}
+
+model Chat {
+  id         String   @id @default(cuid())
+  orderId    String   @unique
+  senderId   String
+  receiverId String
+  isActive   Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  // Relations
+  order    Order     @relation(fields: [orderId], references: [id])
+  sender   User      @relation("ChatSender", fields: [senderId], references: [id])
+  receiver User      @relation("ChatReceiver", fields: [receiverId], references: [id])
+  messages Message[]
+
+  @@map("chats")
+}
+
+model Message {
+  id        String      @id @default(cuid())
+  chatId    String
+  senderId  String
+  content   String
+  type      MessageType @default(TEXT)
+  fileUrl   String? // For image/document messages
+  fileName  String? // Original file name
+  isRead    Boolean     @default(false)
+  createdAt DateTime    @default(now())
+
+  // Relations
+  chat   Chat @relation(fields: [chatId], references: [id])
+  sender User @relation("MessageSender", fields: [senderId], references: [id])
+
+  @@map("messages")
+}
+
+model Review {
+  id         String   @id @default(cuid())
+  productId  String
+  reviewerId String
+  revieweeId String
+  rating     Int // 1-5 stars
+  comment    String?
+  createdAt  DateTime @default(now())
+
+  // Relations
+  product  Product @relation(fields: [productId], references: [id])
+  reviewer User    @relation(fields: [reviewerId], references: [id])
+  reviewee User    @relation("ReviewReceiver", fields: [revieweeId], references: [id])
+
+  @@map("reviews")
+}
+
+// Enums
+enum UserRole {
+  ADMIN
+  SELLER
+  BUYER
+}
+
+enum KYCStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  UNDER_REVIEW
+}
+
+enum ProductType {
+  BAR
+  COIN
+  JEWELRY
+  BULLION
+}
+
+enum ProductStatus {
+  ACTIVE
+  SOLD
+  INACTIVE
+  PENDING_APPROVAL
+}
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  SHIPPED
+  DELIVERED
+  COMPLETED
+  CANCELLED
+  DISPUTED
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+  PARTIAL_REFUND
+}
+
+enum EscrowStatus {
+  PENDING
+  HELD
+  RELEASED
+  REFUNDED
+}
+
+enum TransactionType {
+  PAYMENT
+  REFUND
+  COMMISSION
+  PAYOUT
+}
+
+enum TransactionStatus {
+  PENDING
+  COMPLETED
+  FAILED
+  CANCELLED
+}
+
+enum MessageType {
+  TEXT
+  IMAGE
+  DOCUMENT
+  SYSTEM
+}
