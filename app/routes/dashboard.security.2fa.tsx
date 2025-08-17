@@ -1,20 +1,13 @@
 import type { Route } from './+types/dashboard.security.2fa';
 import { useLoaderData, Form, useActionData, useNavigation } from 'react-router-dom';
 import { requireAuth } from '~/lib/auth.server';
-import { 
-  generate2FASetup, 
-  enable2FA, 
-  disable2FA, 
-  regenerateBackupCodes,
-  is2FAEnabled,
-  getBackupCodesCount,
-  verify2FAToken
-} from '~/lib/2fa.server';
 import { getErrorMessage } from '~/lib/utils';
 import { useState } from 'react';
 
 export async function loader({ request }: Route.LoaderArgs) {
   const user = await requireAuth(request);
+  
+  const { is2FAEnabled, getBackupCodesCount } = await import('~/lib/2fa.server');
   
   const [twoFactorEnabled, backupCodesCount] = await Promise.all([
     is2FAEnabled(user.id),
@@ -32,6 +25,14 @@ export async function action({ request }: Route.ActionArgs) {
   const user = await requireAuth(request);
   const formData = await request.formData();
   const intent = formData.get('intent');
+
+  const { 
+    generate2FASetup, 
+    enable2FA, 
+    disable2FA, 
+    regenerateBackupCodes,
+    verify2FAToken
+  } = await import('~/lib/2fa.server');
 
   try {
     switch (intent) {
