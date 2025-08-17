@@ -1,35 +1,5 @@
 @import "tailwindcss";
 
-@theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif,
-    "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
-  
-  /* Custom Gold Colors */
-  --color-gold-50: #fffbeb;
-  --color-gold-100: #fef3c7;
-  --color-gold-200: #fde68a;
-  --color-gold-300: #fcd34d;
-  --color-gold-400: #fbbf24;
-  --color-gold-500: #f59e0b;
-  --color-gold-600: #d97706;
-  --color-gold-700: #b45309;
-  --color-gold-800: #92400e;
-  --color-gold-900: #78350f;
-  --color-gold-950: #451a03;
-  
-  /* Custom Neutral Colors */
-  --color-neutral-50: #fafaf9;
-  --color-neutral-100: #f5f5f4;
-  --color-neutral-200: #e7e5e4;
-  --color-neutral-300: #d6d3d1;
-  --color-neutral-400: #a8a29e;
-  --color-neutral-500: #78716c;
-  --color-neutral-600: #57534e;
-  --color-neutral-700: #44403c;
-  --color-neutral-800: #292524;
-  --color-neutral-900: #1c1917;
-}
-
 /* Golden Theme Variables */
 :root {
   /* Primary Golden Colors */
@@ -79,13 +49,19 @@ body {
 
 /* Professional Golden Components */
 .golden-card {
-  @apply bg-white border border-gold-200 rounded-xl shadow-lg;
+  background-color: white;
+  border: 1px solid #fde68a;
+  border-radius: 0.75rem;
   box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px var(--gold-shadow);
 }
 
 .golden-button {
   background: var(--gold-plate);
-  @apply text-white font-semibold py-3 px-6 rounded-lg transition-all duration-300;
+  color: white;
+  font-weight: 600;
+  padding: 0.75rem 1.5rem;
+  border-radius: 0.5rem;
+  transition: all 0.3s;
   box-shadow: 0 4px 6px -1px var(--gold-shadow), 0 2px 4px -1px rgba(0, 0, 0, 0.1);
 }
 
@@ -95,28 +71,39 @@ body {
 }
 
 .golden-input {
-  @apply w-full px-4 py-3 border border-gold-200 rounded-lg focus:ring-2 focus:ring-gold-400 focus:border-transparent transition-all duration-200;
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: 1px solid #fde68a;
+  border-radius: 0.5rem;
+  transition: all 0.2s;
   background: linear-gradient(to bottom, #ffffff, #fffbeb);
 }
 
 .golden-input:focus {
-  box-shadow: 0 0 0 3px var(--gold-shadow);
+  outline: none;
+  border-color: transparent;
+  box-shadow: 0 0 0 3px var(--gold-shadow), 0 0 0 2px #fbbf24;
 }
 
 .golden-nav {
   background: var(--gold-metallic);
-  @apply text-white shadow-lg;
+  color: white;
   box-shadow: 0 4px 6px -1px var(--gold-shadow);
 }
 
 .golden-badge {
   background: var(--gold-plate);
-  @apply text-white px-3 py-1 rounded-full text-sm font-medium;
+  color: white;
+  padding: 0.25rem 0.75rem;
+  border-radius: 9999px;
+  font-size: 0.875rem;
+  font-weight: 500;
 }
 
 .golden-divider {
   background: linear-gradient(to right, transparent, var(--gold-400), transparent);
-  @apply h-px w-full;
+  height: 1px;
+  width: 100%;
 }
 
 /* Animation Classes */
@@ -143,10 +130,13 @@ body {
 /* Responsive Design */
 @media (max-width: 768px) {
   .golden-card {
-    @apply mx-4 rounded-lg;
+    margin-left: 1rem;
+    margin-right: 1rem;
+    border-radius: 0.5rem;
   }
   
   .golden-button {
-    @apply py-2 px-4 text-sm;
+    padding: 0.5rem 1rem;
+    font-size: 0.875rem;
   }
 }
